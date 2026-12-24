@@ -12,7 +12,7 @@
 
 <div align="center">
   
-## [Run online 24/7 on Railway or a VPS](CLOUD.md)
+## [Run online on Railway Free or an existing VPS](CLOUD.md)
 
 # Link your phone
 

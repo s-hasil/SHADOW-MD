@@ -6,7 +6,7 @@ Run one background worker. No public domain, web port, browser, cron or uptime p
 
 1. Select the GitHub branch that contains this file. In the Railway project create a service from the repository, using the root Dockerfile.
 2. Attach one persistent volume at /data before starting. The launcher checks for the Railway volume variable. Never share this volume with another bot instance.
-3. Use one Singapore replica, disable Serverless (sleep), and use the Always restart policy on a plan supporting always-on services. Check the price and usage alerts first.
+3. Use a Free workspace only. Keep Serverless enabled and use one replica with on-failure restarts. Do not upgrade or add a payment method. WhatsApp’s active socket may keep the worker awake, but sustained uptime depends on remaining usage. Check the Railway usage dashboard. When trial credits expire, select Free and redeploy if required.
 4. Set the private service variables below. Deploy. When the logs say to enter the private code, open WhatsApp → Linked Devices → Link a Device → Link with phone number instead. Enter your code there. Do not send codes through chat or commit config.env.
 5. Wait for Connected to WhatsApp and the plugin count. Send .ping and .games in Message yourself. Remove both pairing variables after first login and redeploy with the same volume. Repeat .ping to confirm session persistence.
 
