@@ -1,69 +1,13 @@
-## Deploy on VPS or PC.
-- You need to Install git,ffmpeg,curl,nodejs,yarn with pm2 
-   1. Install git ffmpeg curl 
-      ```
-       sudo apt -y update &&  sudo apt -y upgrade 
-       sudo apt -y install git ffmpeg curl
-      ```
-   2. Install nodejs 
-      ```
-      sudo apt -y remove nodejs
-      curl -fsSl https://deb.nodesource.com/setup_lts.x | sudo bash - && sudo apt -y install nodejs
-      ```
+# Run Shadow MD on a PC or VPS
 
-   3. Install yarn
-      ```
-      curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add - 
-      echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
-      sudo apt -y update && sudo apt -y install yarn
-      ```
+Install Node.js 24 LTS. Use a private terminal and a persistent directory on a trusted machine.
+Run these commands in the extracted project folder.
 
-   4. Install pm2
-      ```
-      sudo yarn global add pm2
-      ```
+    npm ci --ignore-scripts
+    npm start
 
-   5. Clone Repo and install required packages
-      ```
-      git clone https://github.com/s-hasil/SHADOW-MD.git
-      cd SHADOW-MD
-      yarn install --network-concurrency 1
-      ```
+Enter the WhatsApp number including its country code. On the phone, open Linked Devices, choose Link a Device, then Link with phone number instead. Enter the eight-character code from the terminal. Keep the terminal running. A VPS can use a process manager after the first successful link.
 
-   6. Create an env file for ENV. 
-      ```
-      touch config.env
-      nano config.env
-      ```
-      copy paste lines below.
+Run one bot process per session. Keep data/ and lib/auth_info_baileys/ private and persistent. The first holds local SQLite records. The second contains the WhatsApp login. Preserve both when updating the code.
 
-      ```
-      OWNER_NUMBER="911234567890"
-      MONGODB_URI="mongodb+srv://*************"
-      SESSION_ID = "shadowbot.herokuapp.com/session"
-      THUMB_IMAGE = "https://i.imgur.com/EBmqEoB.jpeg"
-      port = 5000
-      email = "joyboyser@gmail.com"
-      global_url = "instagram.com"
-      OWNER_NAME = "JoyBoySer"
-      AUTO_REACTION = false
-      FAKE_COUNTRY_CODE = 92
-      READ_MESSAGE = false
-      PREFIX = .
-      WARN_COUNT = 3
-      DISABLE_PM = false
-      ANTI_BAD_WORD = "fuck"
-      LEVEL_UP_MESSAGE= true
-      WELCOME_MESSAGE =  "*Hi,* @user \n*Welcome in* @gname \n*Member count* : @count th"
-      THEME= SHADOW-MD
-      WORKTYPE = public
-      PACK_INFO = "Joy;Bou"
-      ANTILINK_VALUES = "chat.whatsapp.com"
-      
-      ```
-      ctrl + o and ctrl + x, To save and exit
-
-   7. start and stop bot
-
-      To start bot ``` npm start ```,
-      To stop bot ``` npm stop ```
+A non-interactive host needs PAIRING_NUMBER in config.env for the first run. Use a private console because the linking code is sensitive. See [setup](SHADOW-SETUP.md).

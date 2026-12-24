@@ -4,15 +4,15 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : JoyBoySer <https://github.com/JoyBoySer>
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
 const { sck, sck1,cmd, jsonformat, botpic, TelegraPh, RandomXP, Config, tlang, warndb, sleep,getAdmin,getBuffer, prefix } = require('../lib')
 const moment = require("moment-timezone");
 const fs = require('fs-extra')
-const Levels = require("discord-xp");
+const {Levels} = require('../lib/local');
 const { Sticker, createSticker, StickerTypes } = require("wa-sticker-formatter");
 //---------------------------------------------------------------------------
 cmd({
@@ -34,70 +34,6 @@ cmd({
         }
     )
     //---------------------------------------------------------------------------
-cmd({
-            pattern: "sticker",
-            alias: ["s"],
-            desc: "Makes sticker of replied image/video.",
-            category: "group",
-            use: '<reply to any image/video.>',
-        },
-        async(Void, citel, text) => {
-            if (!citel.quoted) return citel.reply(`*Mention any Image or video Sir.*`);
-            let mime = citel.quoted.mtype
-            pack = Config.packname
-            author = Config.author
-            if (citel.quoted) {
-                let media = await citel.quoted.download();
-                citel.reply("*Processing Your request*");
-                let sticker = new Sticker(media, {
-                    pack: pack, // The pack name
-                    author: author, // The author name
-                    type: text.includes("--crop" || '-c') ? StickerTypes.CROPPED : StickerTypes.FULL,
-                    categories: ["🤩", "🎉"], // The sticker category
-                    id: "12345", // The sticker id
-                    quality: 75, // The quality of the output file
-                    background: "transparent", // The sticker background color (only for full stickers)
-                });
-                const buffer = await sticker.toBuffer();
-                return Void.sendMessage(citel.chat, {sticker: buffer}, {quoted: citel });
-            } else if (/video/.test(mime)) {
-                if ((quoted.msg || citel.quoted)
-                    .seconds > 20) return citel.reply("Cannot fetch videos longer than *20 Seconds*");
-                let media = await quoted.download();
-                let sticker = new Sticker(media, {
-                    pack: pack, // The pack name
-                    author: author, // The author name
-                    type: StickerTypes.FULL, // The sticker type
-                    categories: ["🤩", "🎉"], // The sticker category
-                    id: "12345", // The sticker id
-                    quality: 70, // The quality of the output file
-                    background: "transparent", // The sticker background color (only for full stickers)
-                });
-                const stikk = await sticker.toBuffer();
-                return Void.sendMessage(citel.chat, {  sticker: stikk   }, {    quoted: citel });
-            } else {
-                citel.reply("*Uhh,Please reply to any image or video*");
-            }
-        }
-    )
-    //---------------------------------------------------------------------------
-cmd({
-        pattern: "support",
-        desc: "Sends official support group link.",
-        category: "group",
-        filename: __filename,
-    },
-    async(Void, citel, text) => {
-        citel.reply(`*Check your Pm ${tlang().greet}*`);
-        await Void.sendMessage(`${citel.sender}`, {
-            image: log0,
-            caption: `*Group Name: Secktor-Support*\n*Group Link:* https://chat.whatsapp.com/Bl2F9UTVU4CBfZU6eVnrbC`,
-        });
-
-    }
-)
-
-//---------------------------------------------------------------------------
 cmd({
             pattern: "warn",
             desc: "Warns user in Group.",
@@ -194,53 +130,12 @@ cmd({
             use: '<text>',
         },
         async(Void, citel, text) => {
-            if (!text) return reply(`Example : ${
-        prefix + command
-      } hello dev please add a downloader feature`);
-            textt = `*| REQUEST |*`;
-            teks1 = `\n\n*User* : @${
-    citel.sender.split("@")[0]
-  }\n*Request* : ${text}`;
-            teks2 = `\n\n*Hii ${pushname},You request has been forwarded to my Owners*.\n*Please wait.......*`;
-            for (let i of owner) {
-                Void.sendMessage(i + "@s.whatsapp.net", {
-                    text: textt + teks1,
-                    mentions: [citel.sender],
-                }, {
-                    quoted: citel,
-                });
+            if (!text) return citel.reply(prefix+'request <suggestion>');
+            if (!owner.length) return citel.reply('No owner configured.');
+            for (const number of owner) {
+                await Void.sendMessage(number+'@s.whatsapp.net',{text:'Shadow MD request from '+citel.pushName+'\n'+text});
             }
-            Void.sendMessage(citel.chat, {
-                text: textt + teks2 + teks1,
-                mentions: [citel.sender],
-            }, {
-                quoted: citel,
-            });
-
-        }
-    )
-    //---------------------------------------------------------------------------
-cmd({
-            pattern: "retrive",
-            desc: "Copies and Forwords viewonce message.",
-            category: "group",
-            filename: __filename,
-            use: '<reply to a viewonce message.>',
-        },
-        async(Void, citel, text) => {
-            if (!citel.quoted) return reply("Please reply to any message Image or Video!");
-            let mime = citel.quoted.mtype
-            if (/viewOnce/.test(mime)) {
-                const mtype = Object.keys(quoted.message)[0];
-                delete quoted.message[mtype].viewOnce;
-                const msgs = proto.Message.fromObject({
-                    ...quoted.message,
-                  });
-                const prep = generateWAMessageFromContent(citel.chat, msgs, { quoted: citel });
-                await Void.relayMessage(citel.chat, prep.message, { messageId: prep.key.id });
-            } else {
-                await citel.reply("please, reply to viewOnceMessage");
-            }
+            return citel.reply('Suggestion sent to the bot owner.');
         }
     )
     //---------------------------------------------------------------------------
@@ -531,7 +426,7 @@ cmd({
                 let data = await sck1.findOne({ id: fetchlb[i].userID })
                 let namew = fetchlb[i].userID
                 let ttms = fetchlb[i].xp / 8
-                leadtext += `*${i + 1}●Name*: ${data.name}\n*●Level*: ${fetchlb[i].level}\n*●Points*: ${fetchlb[i].xp}\n*●Role*: ${role}\n*●Total messages*: ${ttms}\n\n`;
+                leadtext += `*${i + 1}●Name*: ${data?.name || namew}\n*●Level*: ${fetchlb[i].level}\n*●Points*: ${fetchlb[i].xp}\n*●Role*: ${role}\n*●Total messages*: ${ttms}\n\n`;
             }
             return citel.reply(leadtext)
         }
@@ -604,7 +499,7 @@ cmd({
             mee = await Void.downloadAndSaveMediaMessage(citel.quoted)
             mem = await TelegraPh(mee)
             meme = `https://api.memegen.link/images/custom/-/${text}.png?background=${mem}`
-            memek = await Void.sendImageAsSticker(citel.chat, meme, citel, { packname: citel.pushName, author: 'Secktor' })
+            memek = await Void.sendImageAsSticker(citel.chat, meme, citel, { packname: citel.pushName, author: 'JoyBoySer' })
             await fs.unlinkSync(memek)
 
         }
@@ -912,7 +807,7 @@ cmd({
 
 //---------------------------------------------------------------------------
 cmd({ on: "text" }, async(Void, citel) => {
-    if (!await require('../lib/database-ready')('xp')) return;
+
     const randomXp = 8;
     let usrname = citel.pushName
     const hasLeveledUp = await Levels.appendXp(citel.sender, "RandomXP", randomXp);

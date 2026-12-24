@@ -4,15 +4,15 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : @jayjay-ops <https://github.com/jayjay-ops>
+ * @author JoyBoySer
  * @modified by : @JoyBoySer <https://github.com/JoyBoySer>
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
  const { sck,sck1,cmd, getBuffer, tlang, prefix } = require('../lib')
  const Config = require('../config')
- const eco = require('discord-mongoose-economy')
+ const eco = require('../lib/wallet')
 
  /*
   cmd({
@@ -36,8 +36,8 @@
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
          if (!citel.isGroup) return citel.reply(tlang().group);
 	const secktor = "secktor"
 	const daily  = await eco.daily(citel.sender, secktor, 2000); //give 500 for daily, can be changed
@@ -79,8 +79,8 @@ Version: 0.0.6`, citel);
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
 	 if(!isCreator) return citel.reply(tlang().owner)
         let users = citel.mentionedJid ? citel.mentionedJid[0] : citel.msg.contextInfo.participant || false;
 	if(!users) return citel.reply('Please give me user.')
@@ -104,8 +104,8 @@ async(Void, citel, text,{ isCreator }) => {
             id: citel.chat,
         })
         .save());
-    let mongoschemas = zerogroup.economy || "false";
-    if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+    let enabled = zerogroup.economy || "false";
+    if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
     if (!citel.isGroup) return citel.reply(tlang().group);
     if (!text) return citel.reply(`💴 *Bank-capacity* 💳\n\n1 | *1000 sp* = 🪙100\n\n2 | *100000 sp* = 🪙1000\n\n3 | *10000000 sp* = 🪙10000000\n\nExample- ${prefix}capacity 1 OR ${prefix}bankupgrade 1000`)
     let user = citel.mentionedJid ? citel.mentionedJid[0] : citel.msg.contextInfo.participant || false;
@@ -210,8 +210,8 @@ default:
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
       //  let users = citel.mentionedJid ? citel.mentionedJid[0] : citel.msg.contextInfo.participant || false;
         if (!text) return citel.reply("Baka!! Provide the 💰amount you want to deposit!");
         let d = parseInt(text)
@@ -252,10 +252,10 @@ Version: 0.0.6`, citel);
 	 for(let i=0;i<h.length;i++){
             let username = await sck1.findOne({ id: h[i].userID })
             var tname;
-            if (username.name && username.name !== undefined) {
+            if (username?.name && username.name !== undefined) {
                 tname = username.name
             } else {
-                tname = Void.getName(h[i].userID)
+                tname = await Void.getName(h[i].userID)
             }
 str+= `*${i+1}*\n╭─────────────◆\n│ *Name:-* _${tname}_\n│ *User:-* _@${h[i].userID.split('@')[0]}_\n│ *Wallet:-* _${h[i].wallet}_\n│ *Bank Amount:-* _${h[i].bank}_\n│ *Bank Capacity:-* _${h[i].bankCapacity}_\n╰─────────────◆\n\n`  	 
 	 arr.push(h[i].userID)
@@ -278,8 +278,8 @@ async(Void, citel, text,{ isCreator }) => {
             id: citel.chat,
         })
         .save());
-    let mongoschemas = zerogroup.economy || "false";
-    if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+    let enabled = zerogroup.economy || "false";
+    if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
     let value = text.trim().split(" ");
     if (value[0] === "") return citel.reply(`Use ${prefix}transfer 100 @user`);
     let user = citel.mentionedJid ? citel.mentionedJid[0] : citel.msg.contextInfo.participant || false;
@@ -296,8 +296,8 @@ async(Void, citel, text,{ isCreator }) => {
         //Returns wallet, bank, and bankCapacity. Also creates a USer if it doesn't exist.
         if(a == true) return citel.reply("you dont have sufficient money to transfer👎");
 
-        const deduct = await eco.deduct(user1, secktor, value[0]);
-        const give = await eco.give(user2, secktor, value[0]);
+        if (!/^[1-9]\d*$/.test(word) || eco.transfer(user1,user2,d).noten)
+            return citel.reply('Invalid transfer or insufficient coins.');
         let buttons = [{
             buttonId: `${prefix}wallet`,
             buttonText: {
@@ -335,8 +335,8 @@ Version: 0.0.6`, citel);
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
          const secktor = "secktor"
          const balance = await eco.balance(citel.sender, secktor); //Returns wallet, bank, and bankCapacity. Also creates a USer if it doesn't exist.
          let buttons = [{
@@ -395,8 +395,8 @@ Version: 0.0.6`, citel);
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
         const balance = await eco.balance(citel.sender, "secktor"); //Returns wallet, bank, and bankCapacity. Also creates a USer if it doesn't exist.
         let buttons = [{
             buttonId: `${prefix}slot`,
@@ -433,8 +433,8 @@ Version: 0.0.6`, citel);
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
         let users = citel.mentionedJid ? citel.mentionedJid[0] : citel.msg.contextInfo.participant || false;
 	if(!users) return citel.reply('Please give me user to rob.')
         const user1 = citel.sender
@@ -457,8 +457,7 @@ Version: 0.0.6`, citel);
               break
         case 'rob':
 	  const deduff = Math.floor(Math.random() * 1000)	    
-          await eco.deduct(user2, secktor, deduff);
-          await eco.give(citel.sender, secktor, deduff);
+          if (eco.transfer(user2,citel.sender,deduff).noten) return citel.reply('Insufficient coins.');
           await citel.reply(`*🤑 Robbery operation done successfully.🗡️*\nYou ran with ${deduff} amount in your wallet.`)
           ////citel.react('💀')
               break
@@ -492,16 +491,16 @@ default:
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
         const user = citel.sender
 		if (!text) return citel.reply("*Provide the amount💰 you want to withdraw💳!*");
 		const query = text.trim();
         const secktor = "secktor"
         const withdraw = await eco.withdraw(user, secktor, query);
         if(withdraw.noten) return citel.reply('*🏧 Insufficient fund in bank🫤*'); //if user states more than whats in his wallet
-        const add = eco.give(user, secktor, query);
-          citel.reply(`*🏧 ALERT* \n _🪙${withdraw.amount} has been withdrawn from your wallet💰._`)
+        
+          citel.reply(`*🏧 ALERT* \n _🪙${withdraw.amount} has been withdrawn from your bank💰._`)
     }
 )
 
@@ -520,8 +519,8 @@ default:
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
         const user = citel.sender
 	//	if(citel.chat!=="120363043857093839@g.us") return citel.reply('This is not a economy group.')
         var texts = text.split(" ");
@@ -552,7 +551,7 @@ default:
         citel.reply(`Please provide direction(left,right,up,down).\nEg:- ${prefix}gamble 200 left`)
     }
    let media = await getBuffer(hjkl)
-   citel.reply(media,{packname:'Secktor',author:'Economy'},"sticker")
+   citel.reply(media,{packname:'JoyBoySer',author:'JoyBoySer'},"sticker")
      const f = ["up", "right", "left", "down", "up", "left", "down", "right", "up", "down", "right", "left"]
      const r = f[Math.floor(Math.random () * f.length)]
      if (!text) return citel.reply(
@@ -629,8 +628,8 @@ Version: 0.0.6`, citel);
                 id: citel.chat,
             })
             .save());
-        let mongoschemas = zerogroup.economy || "false";
-        if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+        let enabled = zerogroup.economy || "false";
+        if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
         var today = new Date();
         if (today.getDay() == 6 || today.getDay() == 5 || today.getDay() == 0){
             if (text == 'help') return citel.reply(`*1:* Use ${prefix}slot to play\n\n*2:* You must have 🪙100 in your wallet\n\n*3:* If you don't have money in wallet then 👛withdraw from your bank🏦\n\n*4:* If you don't have 🤑 money in your 🏦bank too then use economy features to 📈gain money`)
@@ -669,8 +668,8 @@ if(value<=balance.wallet){
         return citel.reply(`${mess1}\n\n*Big Lose -->* _🪙${deduff}_`)
      }
      else if ((f1 == f2) && f2 == f3){
-        const give1 = await eco.give(user, secktor, deduff/2);
-        return citel.reply(`${mess2}\n*_Little Jackpot -->* _🪙${deduff/2}_`)
+        const give1 = await eco.give(user, secktor, Math.floor(deduff/2));
+        return citel.reply(`${mess2}\n*_Little Jackpot -->* _🪙${Math.floor(deduff/2)}_`)
      }
      else if ((f1 == f2) && f2 !== f3){
         const give2 = await eco.give(user, secktor, deduff);
@@ -744,8 +743,8 @@ async(Void, citel, text,{ isCreator }) => {
             id: citel.chat,
         })
         .save());
-    let mongoschemas = zerogroup.economy || "false";
-    if (mongoschemas == "false") return citel.reply("*🚦Economy* is not active in current group.");
+    let enabled = zerogroup.economy || "false";
+    if (enabled == "false") return citel.reply("*🚦Economy* is not active in current group.");
     const kg = 100
             const balance1  = await eco.balance(citel.sender, "secktor")
             if (kg > balance1.wallet) return citel.reply(`You are going to be spinning on your wallet, you need at least 🪙100`);

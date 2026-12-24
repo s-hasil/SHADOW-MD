@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {dispatch} = require('../lib/dispatch');
 const {commands} = require('../lib/commands');
 const {smsg} = require('../lib/myfuncn');
-delete process.env.MONGODB_URI;
+process.env.SHADOW_DB = ':memory:';
 delete process.env.OWNER_NUMBER;
 const config = {HANDLERS:['.'], WORKTYPE:'public'};
 const files = fs.readdirSync(__dirname+'/../commands').filter(x=>x.endsWith('.js'));
@@ -27,14 +27,12 @@ test('every command and alias resolves to the expected plugin without running ex
         const m={key:{fromMe:true},body:'.'+name,reply:r=>{selected=r;}};
         await dispatch({},m,spies,config);
         if(['eval','shell'].includes(c.pattern)) assert.match(selected,/disabled/);
-        else if(typeof selected === 'string' && selected.startsWith('Database')) assert.match(selected,/MONGODB_URI/);
-        else if(c.category==='economy') assert.match(selected,/Wallet/);
         else assert.equal(selected,c,name);
     }
 });
 async function send(body, player='11', chat='123@g.us'){
     const out=[];
-    const client={decodeJid:x=>x,sendMessage:async (jid,payload)=>{assert.equal(jid,chat);out.push(payload.text||payload.caption);}};
+    const client={sendButtonText:async(jid,buttons,text)=>out.push(text),decodeJid:x=>x,sendMessage:async (jid,payload)=>{assert.equal(jid,chat);out.push(payload.text||payload.caption);}};
     const key={remoteJid:chat,id:'test',fromMe:false,participant:player+'@s.whatsapp.net'};
     const m=smsg(client,{message:{conversation:body},key,pushName:'Test'}, {});
     await dispatch(client,m,commands,config);
@@ -77,18 +75,18 @@ test('puzzle sessions isolate players and chats',async()=>{
     }
     assert.fail('guess round failed');
 });
-test('two-player tic tac toe stays in one group and finishes without MongoDB',async()=>{
+test('two-player tic tac toe stays in one group and finishes with local storage',async()=>{
     assert.match(await send('.ttt'),/Waiting/);
     assert.match(await send('.ttt','22','999@g.us'),/Waiting/);
     assert.match(await send('.ttt','22'),/Current turn/);
     for(const [move,user] of [['1','11'],['4','22'],['2','11'],['5','22']]) await send(move,user);
     assert.match(await send('3'),/@11 won/);
 });
-test('alive, missing chat config and database fallback',async()=>{
+test('alive, missing chat config and local wallet settings',async()=>{
     delete process.env.OPENAI_API_KEY;
     assert.match(await send('.alive'),/Uptime/);
     assert.match(await send('.chat hello'),/OPENAI_API_KEY/);
-    assert.match(await send('.wallet'),/Wallet unavailable/);
+    assert.match(await send('.wallet'),/not active/);
 });
 test('scramble can be solved and ends after three errors',async()=>{
     const prompt=await send('.scramble');
@@ -102,8 +100,14 @@ test('scramble can be solved and ends after three errors',async()=>{
     await send('.scramble wrong');
     assert.match(await send('.scramble wrong'),/Game over/);
 });
-test('group settings fail promptly without a database',async()=>{
-    assert.match(await send('.bot'),/Database unavailable/);
+test('group settings are available without a server',async()=>{
+    const {sck}=require('../lib/database/group');
+    await sck.updateOne({id:'123@g.us'},{economy:'true'});
+    assert.equal((await sck.findOne({id:'123@g.us'})).economy,'true');
+    assert.match(await send('.daily'),/2000/);
+    assert.match(await send('.wallet'),/Purse/);
+    assert.match(await send('.deposit 20'),/20/);
+    assert.match(await send('.withdraw 10'),/10/);
 });
 test('privileged actions cannot run as an ordinary sender',async()=>{
     let count=0;
@@ -120,4 +124,66 @@ test('mocked AI reply parses text and only forwards the current prompt',async t=
     const post=t.mock.method(axios,'post',async()=>({data:{output:[{content:[{type:'output_text',text:'Test answer'}]}]}}));
     assert.equal(await send('.chat hello'),'Test answer');
     assert.equal(post.mock.calls[0].arguments[1].input,'hello');
+});
+
+test('Nova header, shortcuts and theme switching',async()=>{
+    const image=await require('../lib/banner')();
+    assert.equal((await require('sharp')(image).metadata()).width,1000);
+    assert.match(await send('.menu'),/JoyBoySer/);
+    assert.match(await send('.menu 2'),/\.photo/);
+    assert.match(await send('.gamemenu'),/\.guess/);
+    assert.match(await send('.find neon'),/\.neon/);
+    assert.match(await send('.creator'),/JoyBoySer/);
+    assert.match(await send('.repo'),/s-hasil/);
+    for(const style of ['classic','compact','nova']){
+        let response='';
+        await dispatch({}, {key:{fromMe:true},body:'.setmenu '+style,reply:v=>response=v},commands,config);
+        assert.equal(require('../lib/local').read('preferences','menu').theme,style);
+        assert.match(response,/JoyBoySer/);
+    }
+});
+test('pocket utilities and private task lists',async()=>{
+    assert.equal(await send('.calc 12 * 8'),'96');
+    assert.equal(await send('.calc 1 / 0'),'Undefined result');
+    assert.equal(await send('.reverse Hi👋'),'👋iH');
+    assert.equal(await send('.unb64 '+await send('.b64 Hello')),'Hello');
+    assert.equal((await send('.style abc')).split('\n').length,3);
+    assert.match(await send('.teams a,b,c,d'),/🔵.*\n🟠/);
+    assert.match(await send('.duel'),/win|Draw/);
+    assert.match(await send('.match A | B'),/%/);
+    assert.match(await send('.choose tea | coffee'),/^(tea|coffee)$/);
+    assert.match(await send('.countdown 2050-01-01'),/days/);
+    await send('.todo Write tests');
+    assert.match(await send('.tasks'),/Write tests/);
+    assert.equal(await send('.tasks','22'),'No tasks yet.');
+    assert.match(await send('.done 1'),/0/);
+    assert.match(await send('.cleartasks confirm'),/0/);
+});
+test('media tools produce valid images and WebP',async()=>{
+    const sharp=require('sharp');
+    const input=await sharp({create:{width:60,height:80,channels:3,background:'red'}}).png().toBuffer();
+    for(const name of ['photo','retrieve','mono','invert','blur','mirror','rotate','square','brighten','sharpen','sticker','neon','sunset','ice']){
+        let output;
+        const client={sendMessage:async(jid,payload)=>{output=payload.image||payload.sticker;}};
+        const m={body:'.'+name+' JoyBoySer',key:{fromMe:false},chat:'a',quoted:{mtype:'imageMessage',download:async()=>input},reply:()=>{}};
+        await dispatch(client,m,commands,config);
+        assert.ok(output,name);
+        const info=await sharp(output).metadata();
+        assert.equal(info.format,name==='sticker'?'webp':['ice','neon','sunset'].includes(name)?'png':'jpeg');
+    }
+});
+test('private photo is never downloaded',async()=>{
+    let count=0;
+    await dispatch({}, {body:'.retrive',key:{fromMe:false},quoted:{mtype:'imageMessage',viewOnce:true,download:()=>count++},reply:()=>{}},commands,config);
+    assert.equal(count,0);
+});
+test('quoted media is wrapped for Baileys and private quotes stay unavailable',()=>{
+    const wrap=quotedMessage=>smsg({decodeJid:x=>x},{key:{remoteJid:'11@s.whatsapp.net',id:'test'},message:{
+        extendedTextMessage:{text:'.photo',contextInfo:{quotedMessage,stanzaId:'q',participant:'22@s.whatsapp.net'}}
+    }},{});
+    const image=wrap({imageMessage:{mimetype:'image/jpeg'}});
+    assert.equal(image.quoted.fakeObj.message.imageMessage.mimetype,'image/jpeg');
+    assert.equal(image.quoted.fakeObj.key.id,'q');
+    assert.equal(wrap({viewOnceMessageV2:{message:{imageMessage:{}}}}).quoted,null);
+    assert.equal(wrap({imageMessage:{viewOnce:true}}).quoted,null);
 });

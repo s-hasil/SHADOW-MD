@@ -1,3 +1,4 @@
+// Shadow MD • JoyBoySer
 const { tlang, cmd, sleep, getBuffer, prefix, Config } = require('../lib')
 const ytdl = require('ytdl-secktor')
 const yts = require('secktor-pack')
@@ -83,3 +84,4 @@ yts( opts, async function ( err, playlist ) {
             }})
         }
     )
+

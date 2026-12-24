@@ -71,6 +71,18 @@ If startup fails, check the Node.js version and root files against [KataBump's N
 
 
 
+## [Run online on Railway Free or an existing VPS](CLOUD.md)
+
+# Link your phone
+
+Install Node.js 24 LTS and extract the project. On Windows double-click **Start-Shadow.cmd**. On Linux or macOS run `npm ci --ignore-scripts` and `npm start`.
+
+Enter your WhatsApp number with country code. Open **Linked Devices → Link a Device → Link with phone number instead** on your phone and enter the eight-character code shown in your terminal. Keep the code private.
+
+Send `.ping` to yourself, then try `.games`. Private mode is the default. SQLite saves records locally. No external database URL or QR scanner is required.
+
+[Full setup and troubleshooting](SHADOW-SETUP.md) · [VPS instructions](deploy-on-vps.md)
+
 # OWNER
 <a href='https://www.instagram.com/joy_boy_ser_' target="_blank"><img alt='Instagram' src='https://img.shields.io/badge/CONTACT-h?color=black&style=for-the-badge&logo=instagram' width="96.35" height="28"/></a></p>
 <a href='https://wa.me/+918714504817' target="_blank"><img alt='Whatsapp' src='https://img.shields.io/badge/CONTACT-h?color=black&style=for-the-badge&logo=whatsapp' width="96.35" height="28"/></a></p>
@@ -88,4 +100,5 @@ I can't guarantee or can be held responsible if you get blocked or banned by usi
 
 The SHADOW-MD is made available under the [GPL-3 license](https://github.com/JoyBoySer/SHADOW-MD/blob/main/LICENCE).
 <div> </center></center>
+
 

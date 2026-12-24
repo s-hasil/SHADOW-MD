@@ -4,9 +4,9 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : JoyBoySer <https://github.com/JoyBoySer>
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
  const { tlang, getAdmin, prefix, Config, sck, fetchJson, runtime,cmd } = require('../lib')
@@ -99,16 +99,7 @@ async(Void, citel, text,{ isCreator }) => {
          async(Void, citel, text) => {
              if (!citel.quoted) return citel.reply(`*Mention any Image or video Sir.*`);
              let mime = citel.quoted.mtype
-             var pack;
-             var author;
-             if (text) {
-                 anu = text.split("|");
-                 pack = anu[0] !== "" ? anu[0] : citel.pushName + '♥️';
-                 author = anu[1] !== "" ? anu[1] : Config.author;
-             } else {
-                 pack = citel.pushName;
-                 author = "♥️";
-             }
+             const pack='Shadow MD',author='JoyBoySer';
                  let media = await citel.quoted.download();
                  citel.reply("*Processing Your request*");
                 let sticker = new Sticker(media, {
@@ -312,11 +303,11 @@ async(Void, citel, text,{ isCreator }) => {
          async(Void, citel, text,{ isCreator }) => {
              if (!text) return citel.reply(`Example : ${prefix}emix 😅,🤔`);
              let [emoji1, emoji2] = text.split `,`;
-             let anu = await fetchJson(`https://tenor.googleapis.com/v2/featured?key=AIzaSyAyimkuYQYF_FXVALexPuGQctUWRURdCYQ&contentfilter=high&media_filter=png_transparent&component=proactive&collection=emoji_kitchen_v5&q=${encodeURIComponent(emoji1 )}_${encodeURIComponent(emoji2)}`);
+             let anu = await fetchJson(`https://tenor.googleapis.com/v2/featured?key=${process.env.TENOR_KEY || ''}&contentfilter=high&media_filter=png_transparent&component=proactive&collection=emoji_kitchen_v5&q=${encodeURIComponent(emoji1 )}_${encodeURIComponent(emoji2)}`);
              for (let res of anu.results) {
                  let encmedia = await Void.sendImageAsSticker(citel.chat, res.url, citel, {
                      packname: global.packname,
-                     author: global.author,
+                     author: 'JoyBoySer',
                      categories: res.tags,
                  });
                  await fs.unlinkSync(encmedia);
@@ -380,7 +371,7 @@ async(Void, citel, text,{ isCreator }) => {
                              },
                          ];
                          let chatbott= await chatbot.findOne({ id: 'chatbot' })
-                         await Void.sendButtonText(citel.chat, buttons, `Chatbot Status: ${chatbott.worktype} `, 'Secktor-Md', citel);
+                         await Void.sendButtonText(citel.chat, buttons, `Chatbot Status: ${chatbott.worktype} `, 'JoyBoySer-Md', citel);
                      }
              }
  

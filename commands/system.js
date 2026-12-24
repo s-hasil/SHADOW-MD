@@ -4,9 +4,9 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : JoyBoySer <https://github.com/JoyBoySer>
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
 const { addnote,cmd, sck1, delnote, allnotes, delallnote, tlang, botpic, runtime, prefix, Config } = require('../lib')
@@ -19,63 +19,19 @@ cmd({
         },
         async(Void, citel, text,{ isCreator }) => {
             if (!isCreator) return citel.reply(tlang().owner)
-            if (!text) return citel.reply("🔍 Please provide me a valid gist url.")
+            if (!text) return citel.reply("🔍 Please provide note text.")
             await addnote(text)
-            return citel.reply(`New note ${text} added in mongodb.`)
+            return citel.reply(`New note ${text} saved locally.`)
 
         }
     )
  
     //---------------------------------------------------------------------------
-cmd({
-            pattern: "qr",
-            category: "owner",
-            filename: __filename,
-            desc: "Sends CitelsVoid Qr code to scan and get your session id."
-        },
-        async(Void, citel, text) => {
-            if (text) {
-                let h = await getBuffer(`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${text}`)
-                await Void.sendMessage(citel.chat, { image: h })
-                return
-            }
-            let generatebutton = [{
-                buttonId: `${prefix}qr`,
-                buttonText: {
-                    displayText: 'Generate New'
-                },
-                type: 1
-            }]
-            let buttonMessaged = {
-                image: { url: 'https://secktorbot.onrender.com/' },
-                caption: `*_Scan Qr within 15 seconds_*\nYou'll get session id in your log number.`,
-                footer: ` Session`,
-                headerType: 4,
-                buttons: generatebutton,
-                contextInfo: {
-                    externalAdReply: {
-                        title: 'Secktor Session',
-                        body: 'Get you Session ID',
-                        thumbnail: log0,
-                        mediaType: 2,
-                        mediaUrl: ``,
-                        sourceUrl: ``,
-                    },
-
-                },
-
-            };
-            await Void.sendMessage(citel.chat, buttonMessaged, {
-                quoted: citel,
-
-            });
-            await sleep(20 * 1000)
-            return citel.reply('Your session is over now.')
-
-
-        }
-    )
-    //---------------------------------------------------------------------------
+cmd({pattern:'qr',category:'utility',desc:'Generate a QR for a public link'},async (client,m,text)=>{
+    if(!/^https?:\/\//i.test(text))return m.reply('Provide a public URL. This command uses QRServer.');
+    const image=await require('../lib/myfuncn').getBuffer('https://api.qrserver.com/v1/create-qr-code/?size=500x500&data='+encodeURIComponent(text));
+    return client.sendMessage(m.chat,{image},{quoted:m});
+});
 cmd({
             pattern: "unban",
             category: "misc",
@@ -165,7 +121,7 @@ cmd({
             const { tlang } = require('../lib/scraper')
             if (!isCreator) return citel.reply(tlang().owner)
             await delnote(text.split(" ")[0])
-             return citel.reply(`Id: ${text.split(" ")[0]}\'s note has been deleted from mongodb.`)
+             return citel.reply(`Id: ${text.split(" ")[0]}\'s note has been deleted locally.`)
 
         }
     )
@@ -176,11 +132,11 @@ cmd({
             filename: __filename,
             desc: "Deletes all notes from db."
         },
-        async(Void, citel, text, isCreator) => {
+        async(Void, citel, text, {isCreator}) => {
             const { tlang } = require('../lib/scraper')
             if (!isCreator) return citel.reply(tlang().owner)
             await delallnote()
-             return citel.reply(`All notes deleted from mongodb.`)
+             return citel.reply(`All notes deleted locally.`)
 
         }
     )
