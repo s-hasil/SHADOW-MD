@@ -10,7 +10,7 @@
  **/
 
 //---------------------------------------------------------------------------
-const Secktor = require('../lib')
+const Secktor = require('../lib/commands')
 Secktor.cmd({
         pattern: "ping",
         desc: "To check ping",
@@ -24,3 +24,4 @@ Secktor.cmd({
         return await citel.reply('*Pong*\n *' + (final - inital) + ' ms* ');
     }
 );
+

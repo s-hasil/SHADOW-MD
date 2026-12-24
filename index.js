@@ -1,7 +1,4 @@
-global.crypto = require('crypto');
 const { start } = require('./lib/client');
-const { spawn } = require('child_process');
-const path = require('path');
 const CFonts = require('cfonts');
 
 console.clear();
@@ -22,12 +19,8 @@ CFonts.say('By JoyBoySer', {
     colors: ['candy'],
 });
 
-function startBot() {
-    start().catch(err => {
-        console.error("Critical Error:", err);
-        console.log("Restarting...");
-        startBot();
-    });
-}
+start().catch(error => {
+    console.error('Startup failed:', error.message);
+    require('./lib/client').retry();
+});
 
-startBot();

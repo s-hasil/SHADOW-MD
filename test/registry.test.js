@@ -1,0 +1,123 @@
+const {test,after} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {dispatch} = require('../lib/dispatch');
+const {commands} = require('../lib/commands');
+const {smsg} = require('../lib/myfuncn');
+delete process.env.MONGODB_URI;
+delete process.env.OWNER_NUMBER;
+const config = {HANDLERS:['.'], WORKTYPE:'public'};
+const files = fs.readdirSync(__dirname+'/../commands').filter(x=>x.endsWith('.js'));
+for(const file of files) require('../commands/'+file);
+after(()=>{
+    for(const file of Object.keys(require.cache)) fs.unwatchFile(file);
+});
+const named = commands.filter(c=>c.pattern);
+const routes = named.flatMap(c=>[c.pattern,...(c.alias||[])].map(name=>[name,c]));
+test('registry has unique commands and aliases',()=>{
+    console.log(files.length,'files',named.length,'commands',routes.length-named.length,'aliases');
+    assert.equal(new Set(routes.map(([key])=>key)).size,routes.length);
+    for(const c of commands) assert.equal(typeof c.function,'function');
+});
+test('every command and alias resolves to the expected plugin without running external actions',async()=>{
+    const spies=commands.map(c=>({...c,function:()=>{selected=c;}}));
+    let selected;
+    for(const [name,c] of routes){
+        selected=null;
+        const m={key:{fromMe:true},body:'.'+name,reply:r=>{selected=r;}};
+        await dispatch({},m,spies,config);
+        if(['eval','shell'].includes(c.pattern)) assert.match(selected,/disabled/);
+        else if(typeof selected === 'string' && selected.startsWith('Database')) assert.match(selected,/MONGODB_URI/);
+        else if(c.category==='economy') assert.match(selected,/Wallet/);
+        else assert.equal(selected,c,name);
+    }
+});
+async function send(body, player='11', chat='123@g.us'){
+    const out=[];
+    const client={decodeJid:x=>x,sendMessage:async (jid,payload)=>{assert.equal(jid,chat);out.push(payload.text||payload.caption);}};
+    const key={remoteJid:chat,id:'test',fromMe:false,participant:player+'@s.whatsapp.net'};
+    const m=smsg(client,{message:{conversation:body},key,pushName:'Test'}, {});
+    await dispatch(client,m,commands,config);
+    return out.join('\n');
+}
+for(const name of 'truth dare question help menu list uptime runtime'.split(' ')){
+    test(name,async()=>assert.match(await send('.'+name),/\S/));
+}
+for(const name of 'imdb weather horo google image tts video play ringtone pint mediafire audio yts tiny emix'.split(' ')){
+    test(name+' missing input',async()=>assert.match(await send('.'+name),/\S/));
+}
+test('binary and text',async()=>{
+    assert.equal(await send('.ebinary A'),'1000001');
+    assert.equal(await send('.dbinary 1000001'),'A');
+    assert.match(await send('.fliptext hello'),/olleh/);
+});
+test('arcade menu and single moves',async()=>{
+    assert.match(await send('.games'),/scramble/);
+    assert.match(await send('.coin heads'),/heads|tails/);
+    assert.match(await send('.dice 2'),/[12] \/ 2/);
+    assert.match(await send('.dice 101'),/Choose/);
+    assert.match(await send('.rps paper'),/I chose/);
+});
+test('puzzle sessions isolate players and chats',async()=>{
+    const prompt=await send('.quickmath');
+    const [,a,b]=prompt.match(/(\d+) × (\d+)/);
+    assert.match(await send('.endgame','12'),/No active/);
+    assert.match(await send('.endgame','11','999@g.us'),/No active/);
+    assert.match(await send('.quickmath '+a*b),/Correct/);
+    assert.match(await send('.scramble'),/Unscramble/);
+    assert.match(await send('.endgame'),/ended/);
+    await send('.guess');
+    let low=1, high=50;
+    for(let i=0;i<6;i++){
+        const mid=Math.floor((low+high)/2);
+        const result=await send('.guess '+mid);
+        if(result.includes('Correct')) return;
+        if(result.includes('Higher')) low=mid+1;
+        else high=mid-1;
+    }
+    assert.fail('guess round failed');
+});
+test('two-player tic tac toe stays in one group and finishes without MongoDB',async()=>{
+    assert.match(await send('.ttt'),/Waiting/);
+    assert.match(await send('.ttt','22','999@g.us'),/Waiting/);
+    assert.match(await send('.ttt','22'),/Current turn/);
+    for(const [move,user] of [['1','11'],['4','22'],['2','11'],['5','22']]) await send(move,user);
+    assert.match(await send('3'),/@11 won/);
+});
+test('alive, missing chat config and database fallback',async()=>{
+    delete process.env.OPENAI_API_KEY;
+    assert.match(await send('.alive'),/Uptime/);
+    assert.match(await send('.chat hello'),/OPENAI_API_KEY/);
+    assert.match(await send('.wallet'),/Wallet unavailable/);
+});
+test('scramble can be solved and ends after three errors',async()=>{
+    const prompt=await send('.scramble');
+    const clue=prompt.split(' ')[1].slice(0,-1);
+    const sorted=s=>[...s].sort().join('');
+    const answer='rocket galaxy planet shadow dragon pirate castle meteor puzzle forest'.split(' ').find(w=>sorted(w)===sorted(clue));
+    assert.notEqual(answer,clue);
+    assert.match(await send('.scramble '+answer),/Correct/);
+    await send('.scramble');
+    await send('.scramble wrong');
+    await send('.scramble wrong');
+    assert.match(await send('.scramble wrong'),/Game over/);
+});
+test('group settings fail promptly without a database',async()=>{
+    assert.match(await send('.bot'),/Database unavailable/);
+});
+test('privileged actions cannot run as an ordinary sender',async()=>{
+    let count=0;
+    const plugins=commands.map(c=>({...c,function:()=>count++}));
+    for(const name of ['restart','shell','eval','exec','delallnotes'])
+        await dispatch({}, {body:'.'+name,key:{fromMe:false},sender:'99@s.whatsapp.net'},plugins,config);
+    assert.equal(count,0);
+});
+test('mocked AI reply parses text and only forwards the current prompt',async t=>{
+    const axios=require('axios');
+    process.env.OPENAI_API_KEY='test-only';
+    process.env.OPENAI_MODEL='mock';
+    t.after(()=>{delete process.env.OPENAI_API_KEY; delete process.env.OPENAI_MODEL;});
+    const post=t.mock.method(axios,'post',async()=>({data:{output:[{content:[{type:'output_text',text:'Test answer'}]}]}}));
+    assert.equal(await send('.chat hello'),'Test answer');
+    assert.equal(post.mock.calls[0].arguments[1].input,'hello');
+});
