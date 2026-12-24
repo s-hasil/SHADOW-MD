@@ -10,8 +10,8 @@
  **/
 
  const { cmd, parseJid,getAdmin,tlang } = require("../lib/");
- const eco = require('discord-mongoose-economy')
- const ready = require('../lib/database-ready');
+ const eco = require('../lib/wallet')
+
 cmd(
   {
     pattern: "delttt",
@@ -186,7 +186,7 @@ ${
 ❌:- @${room.game.playerX.split("@")[0]}`;
 
       if (isWin || isTie) delete this.game[room.id];
-      if (isWin && !isSurrender && await ready('economy')) {
+      if (isWin && !isSurrender) {
           try {
               await eco.give(winner, "secktor", 2000);
               str += '\nWallet bonus: 2000💎';

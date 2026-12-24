@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {dispatch} = require('../lib/dispatch');
 const {commands} = require('../lib/commands');
 const {smsg} = require('../lib/myfuncn');
-delete process.env.MONGODB_URI;
+process.env.SHADOW_DB = ':memory:';
 delete process.env.OWNER_NUMBER;
 const config = {HANDLERS:['.'], WORKTYPE:'public'};
 const files = fs.readdirSync(__dirname+'/../commands').filter(x=>x.endsWith('.js'));
@@ -27,14 +27,12 @@ test('every command and alias resolves to the expected plugin without running ex
         const m={key:{fromMe:true},body:'.'+name,reply:r=>{selected=r;}};
         await dispatch({},m,spies,config);
         if(['eval','shell'].includes(c.pattern)) assert.match(selected,/disabled/);
-        else if(typeof selected === 'string' && selected.startsWith('Database')) assert.match(selected,/MONGODB_URI/);
-        else if(c.category==='economy') assert.match(selected,/Wallet/);
         else assert.equal(selected,c,name);
     }
 });
 async function send(body, player='11', chat='123@g.us'){
     const out=[];
-    const client={decodeJid:x=>x,sendMessage:async (jid,payload)=>{assert.equal(jid,chat);out.push(payload.text||payload.caption);}};
+    const client={sendButtonText:async(jid,buttons,text)=>out.push(text),decodeJid:x=>x,sendMessage:async (jid,payload)=>{assert.equal(jid,chat);out.push(payload.text||payload.caption);}};
     const key={remoteJid:chat,id:'test',fromMe:false,participant:player+'@s.whatsapp.net'};
     const m=smsg(client,{message:{conversation:body},key,pushName:'Test'}, {});
     await dispatch(client,m,commands,config);
@@ -77,18 +75,18 @@ test('puzzle sessions isolate players and chats',async()=>{
     }
     assert.fail('guess round failed');
 });
-test('two-player tic tac toe stays in one group and finishes without MongoDB',async()=>{
+test('two-player tic tac toe stays in one group and finishes with local storage',async()=>{
     assert.match(await send('.ttt'),/Waiting/);
     assert.match(await send('.ttt','22','999@g.us'),/Waiting/);
     assert.match(await send('.ttt','22'),/Current turn/);
     for(const [move,user] of [['1','11'],['4','22'],['2','11'],['5','22']]) await send(move,user);
     assert.match(await send('3'),/@11 won/);
 });
-test('alive, missing chat config and database fallback',async()=>{
+test('alive, missing chat config and local wallet settings',async()=>{
     delete process.env.OPENAI_API_KEY;
     assert.match(await send('.alive'),/Uptime/);
     assert.match(await send('.chat hello'),/OPENAI_API_KEY/);
-    assert.match(await send('.wallet'),/Wallet unavailable/);
+    assert.match(await send('.wallet'),/not active/);
 });
 test('scramble can be solved and ends after three errors',async()=>{
     const prompt=await send('.scramble');
@@ -102,8 +100,14 @@ test('scramble can be solved and ends after three errors',async()=>{
     await send('.scramble wrong');
     assert.match(await send('.scramble wrong'),/Game over/);
 });
-test('group settings fail promptly without a database',async()=>{
-    assert.match(await send('.bot'),/Database unavailable/);
+test('group settings are available without a server',async()=>{
+    const {sck}=require('../lib/database/group');
+    await sck.updateOne({id:'123@g.us'},{economy:'true'});
+    assert.equal((await sck.findOne({id:'123@g.us'})).economy,'true');
+    assert.match(await send('.daily'),/2000/);
+    assert.match(await send('.wallet'),/Purse/);
+    assert.match(await send('.deposit 20'),/20/);
+    assert.match(await send('.withdraw 10'),/10/);
 });
 test('privileged actions cannot run as an ordinary sender',async()=>{
     let count=0;

@@ -3,21 +3,19 @@ if (fs.existsSync('config.env')) require('dotenv').config({ path: __dirname + '/
 
 
 //═══════[Required Variables]════════\\
-global.owner = (process.env.OWNER_NUMBER || "918714504817").split(",")
-global.mongodb = process.env.MONGODB_URI || "Enter-MongoURI-HERE"
+global.owner = (process.env.OWNER_NUMBER || '').split(',').filter(Boolean)
 global.port = process.env.PORT || 5000
 global.email = 'joyboyser.com'
 global.github = 'https://github.com/JoyBoySer/SHADOW-MD.git'
 global.location = 'kerala IN'
 global.gurl = 'https://instagram.com/' // add your username
-global.sudo = process.env.SUDO || '918714504817'
-global.devs = '918714504817';
+global.sudo = process.env.SUDO || ''
+global.devs = process.env.DEVS || ''
 global.website = 'https://github.com/JoyBoySer/SHADOW-MD.git' //wa.me/+91000000000000
 global.THUMB_IMAGE = process.env.THUMB_IMAGE || 'https://i.imgur.com/EBmqEoB.jpeg'
 module.exports = {
   botname: process.env.BOT_NAME || 'Shadow-Md',
   ownername: process.env.OWNER_NAME || 'JoyBoySer',
-  sessionName: process.env.SESSION_ID || 'PUT-HERE',
   author: (process.env.PACK_INFO || 'author;Name').split(";")[0] || 'author',
   auto_read_status: process.env.AUTO_READ_STATUS || 'false',
   packname: (process.env.PACK_INFO || 'author;Name').split(";")[1] || 'Name',
@@ -34,10 +32,10 @@ module.exports = {
   antilinkaction: process.env.ANTILINK_ACTION || 'remove',
   BRANCH: 'main',
   ALIVE_MESSAGE: process.env.ALIVE_MESSAGE || '',
-  OPENAI_API_KEY: process.env.OPENAI_API_KEY || 'OPENAI_KEY',
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
   VERSION: process.env.VERSION === undefined ? 'v.0.0.3' : process.env.VERSION,
   LANG: process.env.THEME || 'SHADOW',
-  WORKTYPE: process.env.WORKTYPE === undefined ? 'public' : process.env.WORKTYPE,
+  WORKTYPE: process.env.WORKTYPE === 'public' ? 'public' : 'private',
   PAIRING_NUMBER: process.env.PAIRING_NUMBER || ""
 };
 
@@ -49,3 +47,4 @@ fs.watchFile(file, () => {
   delete require.cache[file]
   require(file)
 })
+

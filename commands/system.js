@@ -19,9 +19,9 @@ cmd({
         },
         async(Void, citel, text,{ isCreator }) => {
             if (!isCreator) return citel.reply(tlang().owner)
-            if (!text) return citel.reply("🔍 Please provide me a valid gist url.")
+            if (!text) return citel.reply("🔍 Please provide note text.")
             await addnote(text)
-            return citel.reply(`New note ${text} added in mongodb.`)
+            return citel.reply(`New note ${text} saved locally.`)
 
         }
     )
@@ -165,7 +165,7 @@ cmd({
             const { tlang } = require('../lib/scraper')
             if (!isCreator) return citel.reply(tlang().owner)
             await delnote(text.split(" ")[0])
-             return citel.reply(`Id: ${text.split(" ")[0]}\'s note has been deleted from mongodb.`)
+             return citel.reply(`Id: ${text.split(" ")[0]}\'s note has been deleted locally.`)
 
         }
     )
@@ -176,11 +176,11 @@ cmd({
             filename: __filename,
             desc: "Deletes all notes from db."
         },
-        async(Void, citel, text, isCreator) => {
+        async(Void, citel, text, {isCreator}) => {
             const { tlang } = require('../lib/scraper')
             if (!isCreator) return citel.reply(tlang().owner)
             await delallnote()
-             return citel.reply(`All notes deleted from mongodb.`)
+             return citel.reply(`All notes deleted locally.`)
 
         }
     )

@@ -5,3 +5,5 @@ lib/auth_info_baileys/
 lib/store.json
 *.log
 
+data/
+*.sqlite*
