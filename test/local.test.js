@@ -19,7 +19,7 @@ test('one code per handshake and no QR output',async()=>{
     const messages=[];
     const update=pairingHandler({requestPairingCode:async n=>{
         assert.equal(n,'919876543210'); calls++; return 'ABCD1234';
-    }},'919876543210',s=>messages.push(s));
+    }},'919876543210',s=>messages.push(s),false);
     await update({connection:'connecting'});
     assert.equal(calls,0);
     await Promise.all([update({qr:'privateQR'}),update({qr:'refresh'})]);
@@ -68,4 +68,18 @@ test('XP level and leaderboard',()=>{
     Levels.appendXp('x','s',8);
     assert.equal(Levels.appendXp('y','s',100),true);
     assert.equal(Levels.fetchLeaderboard('s',1)[0].userID,'y');
+});
+
+test('cloud pairing sends the secret only to the socket and never logs it',async t=>{
+    const prior=process.env.PAIRING_CODE;
+    t.after(()=>{if(prior===undefined) delete process.env.PAIRING_CODE; else process.env.PAIRING_CODE=prior;});
+    const messages=[];
+    const socket={requestPairingCode:t.mock.fn(async()=>{})};
+    process.env.PAIRING_CODE='';
+    await pairingHandler(socket,'123456789',s=>messages.push(s),true)({qr:'ready'});
+    assert.equal(socket.requestPairingCode.mock.callCount(),0);
+    process.env.PAIRING_CODE='A3H6B9XM';
+    await pairingHandler(socket,'123456789',s=>messages.push(s),true)({qr:'ready'});
+    assert.deepEqual(socket.requestPairingCode.mock.calls[0].arguments,['123456789','A3H6B9XM']);
+    assert.doesNotMatch(messages.join(' '),/123456789|A3H6B9XM/);
 });

@@ -1,0 +1,14 @@
+services:
+  shadow:
+    build: .
+    restart: unless-stopped
+    env_file: config.env
+    volumes:
+      - shadow-data:/data
+    stop_grace_period: 20s
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+volumes:
+  shadow-data:

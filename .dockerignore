@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/auth_info_baileys
+**/data
+**/*.sqlite*
+**/*.env
+**/.env*
+**/*.log
+**/store.json
+**/creds.json

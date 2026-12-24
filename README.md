@@ -12,6 +12,8 @@
 
 <div align="center">
   
+## [Run online 24/7 on Railway or a VPS](CLOUD.md)
+
 # Link your phone
 
 Install Node.js 24 LTS and extract the project. On Windows double-click **Start-Shadow.cmd**. On Linux or macOS run `npm ci --ignore-scripts` and `npm start`.
