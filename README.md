@@ -12,41 +12,57 @@
 
 <div align="center">
   
-# SET UP
+## Deploy Shadow MD on KataBump
 
-<div align="center">
-<a href="https://github.com/JoyBoySer/SHADOW-MD/fork" target="blank"><img align="center" src="https://i.imgur.com/cxaSEWe.png" alt="Deploy bot" height="112" width="310" /></a>
-  
-  
+**[Download the ready-to-upload KataBump ZIP](https://github.com/s-hasil/SHADOW-MD/raw/refs/heads/main/downloads/ShadowMD-KataBump.zip)**
 
-   
-<a href="https://bit.ly/m/SHADOW-MD"><img align="center" src="https://i.imgur.com/dzPTA6u.png" alt="Scan QR" height="112" width="300" /></a><br></div>
+Use this package for the phone-code setup. It includes a blank `config.env` and places `index.js` at the top level. The green GitHub Code button downloads a different source archive.
 
-You Guys Need Mongdob Url For Creating Shadow-Md You Can Get Mongdob Url From Here ---->[MONGDOB URL](https://github.com/JoyBoySer/SHADOW-MD/wiki#home)
+### 1. Create a free server
 
-# DEPLOYING METHODE
-----
- #### Deploy To Heruko
-  
-  <a href="https://dashboard.heroku.com/new?template=https://github.com/JoyBoySer/SHADOW-MD.git"><img title="SHADOW-MD Deploy Heroku" src="https://img.shields.io/badge/DEPLOY HEROKU-h?color=black&style=for-the-badge&logo=heroku"></a>
-  
------
-#### Deploy To Railway ❌
+Open the [KataBump dashboard](https://dashboard.katabump.com/), create a **Node.js** server named Shadow MD and choose **Free**. Open the [control panel](https://control.katabump.com/) and select your server.
 
-<a href=""><img title="SHADOW Deploy Railway" src="https://img.shields.io/badge/DEPLOY RAILWAY-h?color=black&style=for-the-badge&logo=Railway"></a>
+### 2. Upload the ZIP
 
+Stop the server. In **Files**, upload the ZIP, open its ⋯ menu and choose **Unarchive**. Check that `index.js`, `package.json`, `.npmrc` and `config.env` are at the server root. Back up existing settings and data before replacing an installation.
 
----
-#### Deploy To Koyeb ❌
+### 3. Set your phone number
 
-<a href=""><img title="SHADOW Deploy Koyeb" src="https://img.shields.io/badge/DEPLOY KOYEB-h?color=black&style=for-the-badge&logo=koyeb"></a>
+Open **Files → config.env**. Replace the example with your own country code and number, using digits only. For India, use 91 followed by ten digits. Save the file.
 
----
-#### Deploy To Replit
+```env
+PAIRING_NUMBER=91XXXXXXXXXX
+WORKTYPE=private
+```
 
-<a href="https://replit.com/github/JoyBoySer/SHADOW-MD"><img title="SHADW-MD Deploy Replit" src="https://img.shields.io/badge/DEPLOY REPLIT-h?color=black&style=for-the-badge&logo=Replit"></a>
+### 4. Configure Startup
 
----
+| Field | Value |
+| --- | --- |
+| Node.js version | 24 recommended, minimum 22.13 |
+| JS FILE | `index.js` |
+| Additional packages | Leave blank |
+
+Open **Console → Start**. Wait for npm to install dependencies and the private linking code to appear.
+
+### 5. Link WhatsApp
+
+1. On your phone open WhatsApp → Settings (iPhone) or ⋮ (Android) → **Linked Devices → Link a Device → Link with phone number instead**.
+2. Enter the eight-character code from your own server console. If it expires, restart the server for a fresh one. Never share the code, console screenshots or session files.
+3. Wait for **Connected to WhatsApp**. A temporary 515 disconnect followed by a successful connection requires no action.
+4. Open **Message yourself** in WhatsApp and send `.ping`, then `.menu` or `.games`. Keep the server running. You can close the browser.
+
+### Keep the bot online
+
+- [Renew the free server](https://docs.katabump.com/hosting/renew-your-server/) every four days. Missing renewal risks losing the server and files.
+- Preserve `lib/auth_info_baileys/` for login and `data/` for SQLite. No MongoDB URL is required. Keep backups private.
+- Private mode limits commands to your account and configured owners. Review plugins before allowing public access.
+- Optional services use your own `OMDB_KEY`, `WEATHER_KEY`, `TENOR_KEY`, `TELEGRAPH_TOKEN`, `ACR_ACCESS_KEY` and `ACR_ACCESS_SECRET` in `config.env`.
+
+### Troubleshooting
+
+If startup fails, check the Node.js version and root files against [KataBump's Node.js guide](https://docs.katabump.com/guides/nodejs/). If the bot connects but a command fails, report the command, expected reply and redacted error name in [Issues](https://github.com/s-hasil/SHADOW-MD/issues). Some handlers have reported ReferenceError or AxiosError. Registration alone does not confirm that a command works.
+
 # OWNER
 <a href='https://www.instagram.com/joy_boy_ser_' target="_blank"><img alt='Instagram' src='https://img.shields.io/badge/CONTACT-h?color=black&style=for-the-badge&logo=instagram' width="96.35" height="28"/></a></p>
 <a href='https://wa.me/+918714504817' target="_blank"><img alt='Whatsapp' src='https://img.shields.io/badge/CONTACT-h?color=black&style=for-the-badge&logo=whatsapp' width="96.35" height="28"/></a></p>
