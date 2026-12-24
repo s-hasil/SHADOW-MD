@@ -151,43 +151,10 @@ cmd({
         }
     )
     //---------------------------------------------------------------------------
-cmd({
-            pattern: "shell",
-            category: "owner",
-            filename: __filename,
-            desc: "Runs command in Heroku(server) shell."
-        },
-        async(Void, citel, text,{ isCreator }) => {
-            if (!isCreator) return citel.reply(tlang().owner)
-            const { exec } = require("child_process")
-            exec(text, (err, stdout) => {
-                if (err) return citel.reply(`----${tlang().title}----\n\n` + err)
-                if (stdout) {
-                    return citel.reply(`----${tlang().title}----\n\n` + stdout)
-                }
-            })
-        }
-    )
-    //---------------------------------------------------------------------------
-cmd({
-            pattern: "eval",
-            category: "owner",
-            filename: __filename,
-            desc: "Runs js code on node server."
-        },
-        async(Void, citel, text,{ isCreator }) => {
-            if (!isCreator) return
-            try {
-                let resultTest = eval('const a = async()=>{\n' + text + '\n}\na()');
-                if (typeof resultTest === "object")
-                    citel.reply(JSON.stringify(resultTest));
-                else citel.reply(resultTest.toString());
-            } catch (err) {
-                return  citel.reply(err.toString());
-            }
-        }
-    )
-    //---------------------------------------------------------------------------
+for (const pattern of ['shell','eval']) {
+    cmd({pattern, category:'owner', dontAddCommandList:true},
+        (client,m)=>m.reply('Remote execution is disabled.'));
+}
 cmd({
             pattern: "delnote",
             category: "owner",
@@ -255,34 +222,10 @@ cmd({
             filename: __filename,
             desc: "is bot alive??"
         },
-        async(Void, citel, text, isAdmins) => {
-            let alivemessage = Config.ALIVE_MESSAGE || `*A bot developed by SamPandey001.*`
-            const alivtxt = `
-*Hello, ${citel.pushName},*
-_This is  ${tlang().title}._
-${alivemessage}
-
-*Version:-* _0.0.6_
-*Uptime:-* _${runtime(process.uptime())}_
-*Owner:-* _${Config.ownername}_
-*Branch:-* _${Config.BRANCH}_
-
-_Type ${prefix}menu for my command list._
-
-_Powered by ${Config.ownername}_
-`;
-            let aliveMessage = {
-                image: {
-                    url: await botpic(),
-                },
-                caption: alivtxt,
-                footer: tlang().footer,
-                headerType: 4,
-            };
-             return Void.sendMessage(citel.chat, aliveMessage, {
-                quoted: citel,
-            });
-
+        async(Void, citel, text, {prefix}) => {
+            const version = require('../package.json').version;
+            return citel.reply([Config.ALIVE_MESSAGE || 'Shadow MD is online.',
+                'Version '+version, 'Uptime '+runtime(process.uptime()), prefix+'menu'].join('\n'));
         }
     )
     //---------------------------------------------------------------------------
@@ -302,3 +245,4 @@ cmd({
 
     }
 )
+

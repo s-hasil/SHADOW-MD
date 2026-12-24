@@ -39,56 +39,15 @@ Secktor.cmd({
                 if (cmd.use) arr.push(`*〽️Usage:*\n \`\`\`${prefix}${cmd.pattern} ${cmd.use}\`\`\``);
                 return await citel.reply(arr.join('\n'));
             } else {
-                const cmds = {}
-                commands.map(async(command, index) => {
-                    if (command.dontAddCommandList === false && command.pattern !== undefined) {
-                        if (!cmds[command.category]) cmds[command.category] = []
-                        cmds[command.category].push(command.pattern)
-                    }
-                })
-                const time = moment(moment())
-                    .format('HH:mm:ss')
-                moment.tz.setDefault('Asia/KOLKATA')
-                    .locale('id')
-                const date = moment.tz('Asia/Kolkata').format('DD/MM/YYYY')
-                let total = await sck1.countDocuments()
-                let str = `╭────《 ` + fancytext(Config.ownername.split(' ')[0], 58) + ` 》─────⊷\n`
-                str +=
-                    '```' + `│ ╭───────✧❁✧───────«
-│ │ User:- ${citel.pushName}
-│ │ Theme:- ${tlang().title}
-│ │ Prefix:- [ ${prefix} ]
-│ │ Owner:- ${Config.ownername}
-│ │ Plugins:- ${commands.length}
-│ │ Users:- ${total}
-│ │ Uptime:- ${runtime(process.uptime())}
-│ │ Mem:- ${formatp(os.totalmem() - os.freemem())}/${formatp(os.totalmem())}
-│ │ Time:- ${time}
-│ │ Date:- ${date}
-│ ╰───────✧❁✧───────»
-╰───────────────⊷\n
-` + '```'
-                str += `╭───『 ` + fancytext('Commands', 57) + `』──◆`
-                for (const category in cmds) {
-                    str += `
-┃  ╭───────✧❁✧───────«
-┃  │ ✯---- ${tiny(category)} ----⦿
-┃  ╰┬──────✧❁✧───────»
-┃  ┌┤\n`
-                    for (const plugins of cmds[category]) {
-                        str += `┃  │ ✭ ${plugins}\n`
-                    }
-                    str += `┃  ╰─────────────◆`
+                const sections = new Map();
+                for (const c of commands) {
+                    if (!c.pattern || c.dontAddCommandList || ['exec','shell','eval'].includes(c.pattern)) continue;
+                    if (!sections.has(c.category)) sections.set(c.category, []);
+                    sections.get(c.category).push(prefix+c.pattern);
                 }
-
-                str += `\n╰━━━━━━━━━━━──⊷\n`
-                let buttonMessaged = {
-                    image: { url: await botpic() },
-                    caption: str,
-                    footer: tlang().title,
-                    headerType: 4
-                };
-                return await Void.sendMessage(citel.chat, buttonMessaged);
+                const rows = ['*Shadow MD*', 'Try '+prefix+'games or '+prefix+'help <command>'];
+                for (const [category, names] of sections) rows.push('*'+category+'*\n'+names.sort().join('  '));
+                return citel.reply(rows.join('\n\n'));
             }
         }
     )
@@ -101,29 +60,9 @@ Secktor.cmd({
         },
         async(Void, citel) => {
             const { commands } = require('../lib');
-            let str = `
-╭━━〘 ` + fancytext(Config.ownername.split(' ')[0], 58) + ` 〙━━──⊷`
-            str += '```' + `
-┃ ⛥╭──────────────      
-┃ ⛥│ User: ${citel.pushName}
-┃ ⛥│ Theme: ${tlang().title}
-┃ ⛥│ Prefix: ${prefix}
-┃ ⛥│ Owner: ${Config.ownername}
-┃ ⛥│ Commands: ${commands.length}
-┃ ⛥│ Uptime: ${runtime(process.uptime())}
-┃ ⛥│ Mem: ${formatp(os.totalmem() - os.freemem())}/${formatp(os.totalmem())}
-┃ ⛥│  
-┃ ⛥╰───────────
-╰━━━━━━━━━━━──⊷\n` + '```'
-            str += `╭━━━━━━━━━━━────⊷\n`
-            str += `┃ ⛥ ╭─────────────\n`
-            for (let i = 0; i < commands.length; i++) {
-             if(commands[i].pattern==undefined) continue
-                str += `┃ ⛥ │ ➛ ${i+1}. ` + commands[i].pattern + '\n'
-            }
-            str += `┃ ⛥ ╰─────────────\n`
-            str += `╰━━━━━━━━━━━───⊷\n`
-            return Void.sendMessage(citel.chat, { image: { url: THUMB_IMAGE }, caption: str })
+            const names = commands.filter(c => c.pattern && !c.dontAddCommandList &&
+                !['exec','shell','eval'].includes(c.pattern)).map(c => prefix+c.pattern).sort();
+            return citel.reply(names.length+' commands\n'+names.join('  '));
         }
     )
     //---------------------------------------------------------------------------
@@ -183,3 +122,4 @@ async(Void, citel, text) => {
 
 
 })
+

@@ -108,7 +108,7 @@ cmd({
             use: '<faded-Alan walker.>',
         },
         async(Void, citel, text) => {
-            if (!text) return citel.reply(`Use ${command} Back in Black`);
+            if (!text) return citel.reply(`Use ${prefix}play Back in Black`);
             let yts = require("secktor-pack");
             let search = await yts(text);
             let anu = search.videos[0];
@@ -161,12 +161,7 @@ cmd({
             use: '<text|image name>',
         },
         async(Void, citel, text) => {
-            if (!text) return reply("What picture are you looking for?") && Void.sendMessage(citel.chat, {
-                react: {
-                    text: '❌',
-                    key: citel.key
-                }
-            })
+            if (!text) return citel.reply("What picture are you looking for?");
             try {
                 anu = await pinterest(text)
                 result = anu[Math.floor(Math.random() * anu.length)]
@@ -236,7 +231,7 @@ cmd({
             use: '<text>',
         },
         async(Void, citel, text) => {
-            if (!text) return citel.reply(`Example : ${prefix + command} Back in black`)
+            if (!text) return citel.reply(`Example : ${prefix}audio Back in black`)
             let yts = require("secktor-pack")
             let search = await yts(text)
             listSerch = []
@@ -522,3 +517,4 @@ cmd({
 
     }
 )
+

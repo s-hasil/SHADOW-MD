@@ -125,7 +125,7 @@ cmd({
         async(Void, citel, text,{ isCreator }) => {
 
             if (!citel.quoted) return citel.reply("Please reply to user");
-            if (!isCreator) citel.reply(tlang().owner);
+            if (!isCreator) return citel.reply(tlang().owner);
             let users = citel.mentionedJid[0] ? citel.mentionedJid[0] : citel.quoted ? citel.quoted.sender : text.replace(/[^0-9]/g, "") + "@s.whatsapp.net";
             await Void.updateBlockStatus(users, "unblock")
                 .then((res) => console.log(jsonformat(res)))
@@ -852,7 +852,7 @@ cmd({
         },
         async(Void, citel, text) => {
             if (!citel.quoted) return citel.reply("Please reply to user");
-            if (!isCreator) citel.reply(tlang().owner);
+            if (!isCreator) return citel.reply(tlang().owner);
             let users = citel.mentionedJid[0] ? citel.mentionedJid[0] : citel.quoted ? citel.quoted.sender : text.replace(/[^0-9]/g, "") + "@s.whatsapp.net";
             await Void.updateBlockStatus(users, "block")
                 .then((res) => console.log(jsonformat(res)))
@@ -912,6 +912,7 @@ cmd({
 
 //---------------------------------------------------------------------------
 cmd({ on: "text" }, async(Void, citel) => {
+    if (!await require('../lib/database-ready')('xp')) return;
     const randomXp = 8;
     let usrname = citel.pushName
     const hasLeveledUp = await Levels.appendXp(citel.sender, "RandomXP", randomXp);
@@ -993,3 +994,4 @@ cmd({ on: "text" }, async(Void, citel) => {
     }
 
 })
+

@@ -11,7 +11,7 @@
 
  const { cmd, parseJid,getAdmin,tlang } = require("../lib/");
  const eco = require('discord-mongoose-economy')
- const ty = eco.connect(mongodb);
+ const ready = require('../lib/database-ready');
 cmd(
   {
     pattern: "delttt",
@@ -21,24 +21,11 @@ cmd(
   },
   async (Void,citel,text,{isCreator}) => {
         if (!citel.isGroup) return citel.reply(tlang().group);
-        const groupMetadata = citel.isGroup ? await Void.groupMetadata(citel.chat).catch((e) => {}) : "";
-        const participants = citel.isGroup ? await groupMetadata.participants : "";
-        const groupAdmins = await getAdmin(Void, citel)
-        const isAdmins = citel.isGroup ? groupAdmins.includes(citel.sender) : false;
-        if(!isAdmins && !isCreator) return citel.reply('This command is only for Group Admin and my owner.')
-         this.game = this.game ? this.game : false
-         if (
-        Object.values(this.game).find(
-          (room) =>
-            room.id.startsWith("tictactoe")
-        )
-      ) {
-        delete this.game
-        return citel.reply(`_Successfully Deleted running TicTacToe game._`);
-        } else {
-              return citel.reply(`No TicTacToe game🎮 is running.`)
-                    
-        }
+        if (!isCreator && !(await getAdmin(Void,citel)).includes(citel.sender))
+            return citel.reply('Group admins only.');
+        const rooms = Object.values(this.game || {}).filter(room => room.x === citel.chat);
+        for (const room of rooms) delete this.game[room.id];
+        return citel.reply(rooms.length ? 'Game ended.' : 'No game running.');
   })
   
 cmd(
@@ -57,14 +44,14 @@ cmd(
       if (
         Object.values(this.game).find(
           (room) =>
-            room.id.startsWith("tictactoe") &&
+            room.x === citel.chat && room.id.startsWith("tictactoe") &&
             [room.game.playerX, room.game.playerO].includes(citel.sender)
         )
       )
         return citel.reply("_A game is already going on_");
       let room = Object.values(this.game).find(
         (room) =>
-          room.state === "WAITING" && (text ? room.name === text : true)
+          room.x === citel.chat && room.state === "WAITING" && (text ? room.name === text : true)
       );
       if (room) {
         room.o = citel.chat;
@@ -99,7 +86,7 @@ ${arr.slice(6).join("  ")}
         });
       } else {
         room = {
-          id: "tictactoe-" + +new Date(),
+          id: "tictactoe-" + require("crypto").randomUUID(),
           x: citel.chat,
           o: "",
           game: new TicTacToe(citel.sender, "o"),
@@ -126,7 +113,7 @@ cmd(
         room.id &&
         room.game &&
         room.state &&
-        room.id.startsWith("tictactoe") &&
+        room.x === citel.chat && room.id.startsWith("tictactoe") &&
         [room.game.playerX, room.game.playerO].includes(citel.sender) &&
         room.state == "PLAYING"
     );
@@ -188,7 +175,7 @@ ${arr.slice(3, 6).join("  ")}
 ${arr.slice(6).join("  ")}
 ${
   isWin
-    ? `@${winner.split("@")[0]} Won ! and got 2000💎 in wallet🤑`
+    ? `@${winner.split("@")[0]} won!`
     : isTie
     ? `Game Tied,well done to both of you players.`
     : `Current Turn ${["❌", "⭕"][1 * room.game._currentTurn]} @${
@@ -198,11 +185,13 @@ ${
 ⭕:- @${room.game.playerO.split("@")[0]}
 ❌:- @${room.game.playerX.split("@")[0]}`;
 
-      if ((room.game._currentTurn ^ isSurrender ? room.x : room.o) !== citel.chat)
-        room[room.game._currentTurn ^ isSurrender ? "x" : "o"] = citel.chat;
-        if(isWin){
-        await eco.give(citel.sender, "secktor", 2000);
-        }
+      if (isWin || isTie) delete this.game[room.id];
+      if (isWin && !isSurrender && await ready('economy')) {
+          try {
+              await eco.give(winner, "secktor", 2000);
+              str += '\nWallet bonus: 2000💎';
+          } catch { str += '\nWallet unavailable.'; }
+      }
       if (isWin || isTie) {
         await Void.sendMessage(citel.chat, {
           text: str,
@@ -260,3 +249,4 @@ cmd({ pattern: "ship" , category: "fun" }, async(Void, citel, text) => {
    }
 )
 // IDEA of Shipcent from => https://github.com/iamherok/WhatsApp-Botto-Ruka/blob/master/handler/message.js#L842
+

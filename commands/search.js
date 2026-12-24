@@ -138,19 +138,13 @@ cmd({
             use: '<text>',
             filename: __filename,
         },
-        async(Void, citel, text) => {
-            if (!text) throw `Example : ${prefix}google Secktor Md`
-            let google = require('google-it')
-            google({ 'query': text }).then(res => {
-                let text = `Google Search From : ${text}\n\n`
-                for (let g of res) {
-                    text += `➣ *Title* : ${g.title}\n`
-                    text += `➣ *Description* : ${g.snippet}\n`
-                    text += `➣ *Link* : ${g.link}\n\n────────────────────────\n\n`
-                }
-                citel.reply(text)
-            })
-
+        async(Void, citel, text, {prefix}) => {
+            if (!text) return citel.reply(prefix+'google <query>');
+            try {
+                const results = await require('google-it')({query:text, limit:5, 'no-display':true});
+                if (results.length) return citel.reply(results.slice(0,5).map(g=>g.title+'\n'+g.link).join('\n\n'));
+            } catch { /* Return a direct link when search results are unavailable. */ }
+            return citel.reply('https://www.google.com/search?q='+encodeURIComponent(text));
         }
     )
     //---------------------------------------------------------------------------
@@ -268,3 +262,4 @@ cmd({
 
     }
 )
+

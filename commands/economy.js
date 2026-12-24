@@ -13,7 +13,7 @@
  const { sck,sck1,cmd, getBuffer, tlang, prefix } = require('../lib')
  const Config = require('../config')
  const eco = require('discord-mongoose-economy')
- const ty = eco.connect(mongodb);
+
  /*
   cmd({
          pattern: "economy",
@@ -841,3 +841,4 @@ Version: 0.0.6`, citel);
 }
 }
 ) 
+

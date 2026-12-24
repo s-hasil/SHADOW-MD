@@ -21,28 +21,18 @@ cmd({
         filename: __filename,
     },
     async(Void, citel,text) => {
-        let zx = text.length;
-        if (zx < 8) {
-            let {data} = await axios.get(`http://api.brainshop.ai/get?bid=167991&key=aozpOoNOy3dfLgmB&uid=[${citel.sender.split("@")[0]}]&msg=[${text}]`);
-            return citel.reply(data.cnt);  
-        }
-        if (!text) return citel.reply(`Hey there! ${citel.pushName}. How are you doing these days?`);
-        const { Configuration, OpenAIApi } = require("openai");
-        const configuration = new Configuration({
-            apiKey: Config.OPENAI_API_KEY || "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",
-        });
-        const openai = new OpenAIApi(configuration);
-        const completion = await openai.createCompletion({
-            model: "text-davinci-002",
-            prompt: text,
-            temperature: 0.5,
-            max_tokens: 80,
-            top_p: 1.0,
-            frequency_penalty: 0.5,
-            presence_penalty: 0.0,
-            stop: ['"""'],
-        });
-        citel.reply(completion.data.choices[0].text);
+        if (!text) return citel.reply(prefix+'chat <question>');
+        const {OPENAI_API_KEY, OPENAI_MODEL} = process.env;
+        if (!OPENAI_API_KEY || !OPENAI_MODEL) return citel.reply('Chat needs OPENAI_API_KEY and OPENAI_MODEL.');
+        if (text.length > 2000) return citel.reply('Please keep questions under 2000 characters.');
+        try {
+            const {data} = await axios.post('https://api.openai.com/v1/responses',
+                {model:OPENAI_MODEL, input:text, max_output_tokens:400, store:false},
+                {headers:{Authorization:'Bearer '+OPENAI_API_KEY}, timeout:30000});
+            const answer = data.output.flatMap(item=>item.content || [])
+                .filter(part=>part.type === 'output_text').map(part=>part.text).join('\n');
+            return citel.reply(answer || 'No answer returned.');
+        } catch { return citel.reply('Chat unavailable. Check the API model, key and billing.'); }
     }
 )
 //---------------------------------------------------------------------------
@@ -129,3 +119,4 @@ cmd({
 
     }
 )
+
