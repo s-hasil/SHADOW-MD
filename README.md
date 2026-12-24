@@ -12,6 +12,57 @@
 
 <div align="center">
   
+## Deploy Shadow MD on KataBump
+
+**[Download the ready-to-upload KataBump ZIP](https://github.com/s-hasil/SHADOW-MD/raw/refs/heads/main/downloads/ShadowMD-KataBump.zip)**
+
+Use this package for the phone-code setup. It includes a blank `config.env` and places `index.js` at the top level. The green GitHub Code button downloads a different source archive.
+
+### 1. Create a free server
+
+Open the [KataBump dashboard](https://dashboard.katabump.com/), create a **Node.js** server named Shadow MD and choose **Free**. Open the [control panel](https://control.katabump.com/) and select your server.
+
+### 2. Upload the ZIP
+
+Stop the server. In **Files**, upload the ZIP, open its ⋯ menu and choose **Unarchive**. Check that `index.js`, `package.json`, `.npmrc` and `config.env` are at the server root. Back up existing settings and data before replacing an installation.
+
+### 3. Set your phone number
+
+Open **Files → config.env**. Replace the example with your own country code and number, using digits only. For India, use 91 followed by ten digits. Save the file.
+
+```env
+PAIRING_NUMBER=91XXXXXXXXXX
+WORKTYPE=private
+```
+
+### 4. Configure Startup
+
+| Field | Value |
+| --- | --- |
+| Node.js version | 24 recommended, minimum 22.13 |
+| JS FILE | `index.js` |
+| Additional packages | Leave blank |
+
+Open **Console → Start**. Wait for npm to install dependencies and the private linking code to appear.
+
+### 5. Link WhatsApp
+
+1. On your phone open WhatsApp → Settings (iPhone) or ⋮ (Android) → **Linked Devices → Link a Device → Link with phone number instead**.
+2. Enter the eight-character code from your own server console. If it expires, restart the server for a fresh one. Never share the code, console screenshots or session files.
+3. Wait for **Connected to WhatsApp**. A temporary 515 disconnect followed by a successful connection requires no action.
+4. Open **Message yourself** in WhatsApp and send `.ping`, then `.menu` or `.games`. Keep the server running. You can close the browser.
+
+### Keep the bot online
+
+- [Renew the free server](https://docs.katabump.com/hosting/renew-your-server/) every four days. Missing renewal risks losing the server and files.
+- Preserve `lib/auth_info_baileys/` for login and `data/` for SQLite. No MongoDB URL is required. Keep backups private.
+- Private mode limits commands to your account and configured owners. Review plugins before allowing public access.
+- Optional services use your own `OMDB_KEY`, `WEATHER_KEY`, `TENOR_KEY`, `TELEGRAPH_TOKEN`, `ACR_ACCESS_KEY` and `ACR_ACCESS_SECRET` in `config.env`.
+
+### Troubleshooting
+
+If startup fails, check the Node.js version and root files against [KataBump's Node.js guide](https://docs.katabump.com/guides/nodejs/). If the bot connects but a command fails, report the command, expected reply and redacted error name in [Issues](https://github.com/s-hasil/SHADOW-MD/issues). Some handlers have reported ReferenceError or AxiosError. Registration alone does not confirm that a command works.
+
 ## [Run online on Railway Free or an existing VPS](CLOUD.md)
 
 # Link your phone
