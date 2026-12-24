@@ -5,9 +5,9 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : shadow-md
- * @author : JoyBoySer <https://github.com/JoyBoySer>
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 //---------------------------------------------------------------------------
 const { cmd }   = require('../lib');
@@ -21,7 +21,8 @@ cmd({
     },
     async(Void, citel,text) => {
  let a = citel.quoted ? citel.quoted.text : citel.text;
-let { data } = await axios.get(`https://api.telegra.ph/createPage?access_token=d3b25feccb89e508a9114afb82aa421fe2a9712b963b387cc5ad71e58722&title=Secktor-Md+Bot&author_name=SamPandey001&content=[%7B"tag":"p","children":["${a.replace(/ /g,'+')}"]%7D]&return_content=true`);
+let { data } = await axios.get(`https://api.telegra.ph/createPage?access_token=${process.env.TELEGRAPH_TOKEN || ''}&title=JoyBoySer-Md+Bot&author_name=SamPandey001&content=[%7B"tag":"p","children":["${a.replace(/ /g,'+')}"]%7D]&return_content=true`);
 return citel.reply(`*Paste created on telegraph*\nName:-${util.format(data.result.title)} \nUrl:- ${util.format(data.result.url)}`)
     }
 );
+

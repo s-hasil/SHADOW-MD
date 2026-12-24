@@ -125,3 +125,65 @@ test('mocked AI reply parses text and only forwards the current prompt',async t=
     assert.equal(await send('.chat hello'),'Test answer');
     assert.equal(post.mock.calls[0].arguments[1].input,'hello');
 });
+
+test('Nova header, shortcuts and theme switching',async()=>{
+    const image=await require('../lib/banner')();
+    assert.equal((await require('sharp')(image).metadata()).width,1000);
+    assert.match(await send('.menu'),/JoyBoySer/);
+    assert.match(await send('.menu 2'),/\.photo/);
+    assert.match(await send('.gamemenu'),/\.guess/);
+    assert.match(await send('.find neon'),/\.neon/);
+    assert.match(await send('.creator'),/JoyBoySer/);
+    assert.match(await send('.repo'),/s-hasil/);
+    for(const style of ['classic','compact','nova']){
+        let response='';
+        await dispatch({}, {key:{fromMe:true},body:'.setmenu '+style,reply:v=>response=v},commands,config);
+        assert.equal(require('../lib/local').read('preferences','menu').theme,style);
+        assert.match(response,/JoyBoySer/);
+    }
+});
+test('pocket utilities and private task lists',async()=>{
+    assert.equal(await send('.calc 12 * 8'),'96');
+    assert.equal(await send('.calc 1 / 0'),'Undefined result');
+    assert.equal(await send('.reverse Hi👋'),'👋iH');
+    assert.equal(await send('.unb64 '+await send('.b64 Hello')),'Hello');
+    assert.equal((await send('.style abc')).split('\n').length,3);
+    assert.match(await send('.teams a,b,c,d'),/🔵.*\n🟠/);
+    assert.match(await send('.duel'),/win|Draw/);
+    assert.match(await send('.match A | B'),/%/);
+    assert.match(await send('.choose tea | coffee'),/^(tea|coffee)$/);
+    assert.match(await send('.countdown 2050-01-01'),/days/);
+    await send('.todo Write tests');
+    assert.match(await send('.tasks'),/Write tests/);
+    assert.equal(await send('.tasks','22'),'No tasks yet.');
+    assert.match(await send('.done 1'),/0/);
+    assert.match(await send('.cleartasks confirm'),/0/);
+});
+test('media tools produce valid images and WebP',async()=>{
+    const sharp=require('sharp');
+    const input=await sharp({create:{width:60,height:80,channels:3,background:'red'}}).png().toBuffer();
+    for(const name of ['photo','retrieve','mono','invert','blur','mirror','rotate','square','brighten','sharpen','sticker','neon','sunset','ice']){
+        let output;
+        const client={sendMessage:async(jid,payload)=>{output=payload.image||payload.sticker;}};
+        const m={body:'.'+name+' JoyBoySer',key:{fromMe:false},chat:'a',quoted:{mtype:'imageMessage',download:async()=>input},reply:()=>{}};
+        await dispatch(client,m,commands,config);
+        assert.ok(output,name);
+        const info=await sharp(output).metadata();
+        assert.equal(info.format,name==='sticker'?'webp':['ice','neon','sunset'].includes(name)?'png':'jpeg');
+    }
+});
+test('private photo is never downloaded',async()=>{
+    let count=0;
+    await dispatch({}, {body:'.retrive',key:{fromMe:false},quoted:{mtype:'imageMessage',viewOnce:true,download:()=>count++},reply:()=>{}},commands,config);
+    assert.equal(count,0);
+});
+test('quoted media is wrapped for Baileys and private quotes stay unavailable',()=>{
+    const wrap=quotedMessage=>smsg({decodeJid:x=>x},{key:{remoteJid:'11@s.whatsapp.net',id:'test'},message:{
+        extendedTextMessage:{text:'.photo',contextInfo:{quotedMessage,stanzaId:'q',participant:'22@s.whatsapp.net'}}
+    }},{});
+    const image=wrap({imageMessage:{mimetype:'image/jpeg'}});
+    assert.equal(image.quoted.fakeObj.message.imageMessage.mimetype,'image/jpeg');
+    assert.equal(image.quoted.fakeObj.key.id,'q');
+    assert.equal(wrap({viewOnceMessageV2:{message:{imageMessage:{}}}}).quoted,null);
+    assert.equal(wrap({imageMessage:{viewOnce:true}}).quoted,null);
+});

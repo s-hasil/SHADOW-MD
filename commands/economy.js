@@ -4,10 +4,10 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : @jayjay-ops <https://github.com/jayjay-ops>
+ * @author JoyBoySer
  * @modified by : @JoyBoySer <https://github.com/JoyBoySer>
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
  const { sck,sck1,cmd, getBuffer, tlang, prefix } = require('../lib')
@@ -551,7 +551,7 @@ default:
         citel.reply(`Please provide direction(left,right,up,down).\nEg:- ${prefix}gamble 200 left`)
     }
    let media = await getBuffer(hjkl)
-   citel.reply(media,{packname:'Secktor',author:'Economy'},"sticker")
+   citel.reply(media,{packname:'JoyBoySer',author:'JoyBoySer'},"sticker")
      const f = ["up", "right", "left", "down", "up", "left", "down", "right", "up", "down", "right", "left"]
      const r = f[Math.floor(Math.random () * f.length)]
      if (!text) return citel.reply(

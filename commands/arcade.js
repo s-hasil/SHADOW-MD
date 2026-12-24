@@ -1,3 +1,4 @@
+// Shadow MD • JoyBoySer
 const { randomInt } = require('node:crypto');
 const { cmd } = require('../lib/commands');
 const rounds = new Map();

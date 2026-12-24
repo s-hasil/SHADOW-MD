@@ -1,3 +1,4 @@
+// Shadow MD • JoyBoySer
 const { Insta,cmd } = require('../lib')
 cmd({
         pattern: "insta",
@@ -12,3 +13,4 @@ for (let i=0;i<response.length;i++) {
 await Void.sendFileUrl(citel.chat, response[i], `*Downloaded Media from instagram.*`, citel)
 }
     });
+

@@ -3,15 +3,15 @@
  Licensed under the  GPL-3.0 License;
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
- * @project_name : Secktor-Md
- * @author : JoyBoySee <https://github.com/JoyBoySer>
+ * @project_name : JoyBoySer-Md
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
 //---------------------------------------------------------------------------
-const Secktor = require('../lib/commands')
-Secktor.cmd({
+const JoyBoySer = require('../lib/commands')
+JoyBoySer.cmd({
         pattern: "ping",
         desc: "To check ping",
         category: "general",

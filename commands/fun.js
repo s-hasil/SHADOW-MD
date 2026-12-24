@@ -4,9 +4,9 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : JoyBoySer <https://github.com/JoyBoySer>
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
 const { dare, truth, random_question } = require('../lib/truth-dare.js')
@@ -54,7 +54,7 @@ cmd({
     },
     async(Void, citel, text) => {
         const { data } = await axios.get(`https://nekos.life/api/v2/fact`)
-        return citel.reply(`*Fact:* ${data.fact}\n\n*Powered by Secktor*`)   
+        return citel.reply(`*Fact:* ${data.fact}\n\n*Powered by JoyBoySer*`)   
     }
 
 )
@@ -97,3 +97,4 @@ return citel.reply(replyf)
                     }
     }
 )
+

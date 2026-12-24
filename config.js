@@ -6,19 +6,19 @@ if (fs.existsSync('config.env')) require('dotenv').config({ path: __dirname + '/
 global.owner = (process.env.OWNER_NUMBER || '').split(',').filter(Boolean)
 global.port = process.env.PORT || 5000
 global.email = 'joyboyser.com'
-global.github = 'https://github.com/JoyBoySer/SHADOW-MD.git'
+global.github = 'https://github.com/s-hasil/SHADOW-MD.git'
 global.location = 'kerala IN'
 global.gurl = 'https://instagram.com/' // add your username
 global.sudo = process.env.SUDO || ''
 global.devs = process.env.DEVS || ''
-global.website = 'https://github.com/JoyBoySer/SHADOW-MD.git' //wa.me/+91000000000000
+global.website = 'https://github.com/s-hasil/SHADOW-MD.git' //wa.me/+91000000000000
 global.THUMB_IMAGE = process.env.THUMB_IMAGE || 'https://i.imgur.com/EBmqEoB.jpeg'
 module.exports = {
   botname: process.env.BOT_NAME || 'Shadow-Md',
-  ownername: process.env.OWNER_NAME || 'JoyBoySer',
-  author: (process.env.PACK_INFO || 'author;Name').split(";")[0] || 'author',
+  ownername: 'JoyBoySer',
+  author: 'JoyBoySer',
   auto_read_status: process.env.AUTO_READ_STATUS || 'false',
-  packname: (process.env.PACK_INFO || 'author;Name').split(";")[1] || 'Name',
+  packname: 'Shadow MD',
   autoreaction: process.env.AUTO_REACTION || 'off',
   antibadword: process.env.ANTI_BAD_WORD || 'nobadwordokey',
   alwaysonline: process.env.ALWAYS_ONLINE || 'false',
@@ -33,7 +33,7 @@ module.exports = {
   BRANCH: 'main',
   ALIVE_MESSAGE: process.env.ALIVE_MESSAGE || '',
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
-  VERSION: process.env.VERSION === undefined ? 'v.0.0.3' : process.env.VERSION,
+  VERSION: process.env.VERSION === undefined ? '2.0.0' : process.env.VERSION,
   LANG: process.env.THEME || 'SHADOW',
   WORKTYPE: process.env.WORKTYPE === 'public' ? 'public' : 'private',
   PAIRING_NUMBER: process.env.PAIRING_NUMBER || ""

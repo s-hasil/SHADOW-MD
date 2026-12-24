@@ -1,3 +1,4 @@
+// Shadow MD • JoyBoySer
 const { cmd } = require('../lib/commands');
 
 const tools = {

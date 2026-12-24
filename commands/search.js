@@ -4,9 +4,9 @@
  You may not use this file except in compliance with the License.
  It is supplied in the hope that it may be useful.
  * @project_name : Shadow-Md
- * @author : JoyBoySer <https://github.com/JoyBoySer>
+ * @author JoyBoySer
  * @description : Shadow,A Multi-functional whatsapp bot.
- * @version 0.0.6
+ * @version 2.0.0
  **/
 
 const moment = require('moment-timezone')
@@ -25,7 +25,7 @@ cmd({
         },
         async(Void, citel, text) => {
             if (!text) return citel.reply(`_Name a Series or movie ${tlang().greet}._`);
-            let fids = await axios.get(`http://www.omdbapi.com/?apikey=742b2d09&t=${text}&plot=full`);
+            let fids = await axios.get(`https://www.omdbapi.com/?apikey=${process.env.OMDB_KEY || ''}&t=${text}&plot=full`);
             let imdbt = "";
             console.log(fids.data)
             imdbt += "⚍⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚍\n" + " ``` 𝕀𝕄𝔻𝔹 𝕊𝔼𝔸ℝℂℍ```\n" + "⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎⚎\n";
@@ -68,7 +68,7 @@ cmd({
         async(Void, citel, text) => {
             if (!text) return citel.reply("Give me location.Baka!!");
             let wdata = await axios.get(
-                `https://api.openweathermap.org/data/2.5/weather?q=${text}&units=metric&appid=060a6bcfa19809c2cd4d97a212b19273&language=en`
+                `https://api.openweathermap.org/data/2.5/weather?q=${text}&units=metric&appid=${process.env.WEATHER_KEY || ''}&language=en`
             );
             let textw = "";
             textw += `*🌟Weather of  ${text}*\n\n`;
