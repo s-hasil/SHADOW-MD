@@ -12,7 +12,13 @@
 
 <div align="center">
   
-## Deploy Shadow MD on KataBump
+## Shadow MD 2.0 · JoyBoySer
+
+**Upgrading an existing server?** Stop it and take a private backup first. Use the [update ZIP](https://github.com/s-hasil/SHADOW-MD/raw/refs/heads/main/downloads/ShadowMD-KataBump-Update.zip). It excludes config.env, data/ and lib/auth_info_baileys/. Replace matching code files only. Keep the server root and saved login intact. Start again and send .menu to yourself.
+
+Choose .setmenu nova for artwork, .setmenu classic for vertical lists or .setmenu compact for text only. Try .menu 2, .find sticker, .games, .todo Buy groceries or .neon JoyBoySer. Reply to ordinary photos with .mono or .sticker. Send .photo on a sticker to receive a JPEG. View Once messages stay private.
+
+## New installation
 
 **[Download the ready-to-upload KataBump ZIP](https://github.com/s-hasil/SHADOW-MD/raw/refs/heads/main/downloads/ShadowMD-KataBump.zip)**
 
@@ -57,11 +63,13 @@ Open **Console → Start**. Wait for npm to install dependencies and the private
 - [Renew the free server](https://docs.katabump.com/hosting/renew-your-server/) every four days. Missing renewal risks losing the server and files.
 - Preserve `lib/auth_info_baileys/` for login and `data/` for SQLite. No MongoDB URL is required. Keep backups private.
 - Private mode limits commands to your account and configured owners. Review plugins before allowing public access.
-- Optional services use your own `OMDB_KEY`, `WEATHER_KEY`, `TENOR_KEY`, `TELEGRAPH_TOKEN`, `ACR_ACCESS_KEY` and `ACR_ACCESS_SECRET` in `config.env`.
+- Optional services use your own `OMDB_KEY`, `WEATHER_KEY`, `TENOR_KEY`, `TELEGRAPH_TOKEN`, `ACR_ACCESS_KEY` `ACR_ACCESS_SECRET` and `PASTEBIN_KEY` in `config.env`.
 
 ### Troubleshooting
 
 If startup fails, check the Node.js version and root files against [KataBump's Node.js guide](https://docs.katabump.com/guides/nodejs/). If the bot connects but a command fails, report the command, expected reply and redacted error name in [Issues](https://github.com/s-hasil/SHADOW-MD/issues). Some handlers have reported ReferenceError or AxiosError. Registration alone does not confirm that a command works.
+
+
 
 # OWNER
 <a href='https://www.instagram.com/joy_boy_ser_' target="_blank"><img alt='Instagram' src='https://img.shields.io/badge/CONTACT-h?color=black&style=for-the-badge&logo=instagram' width="96.35" height="28"/></a></p>
